@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>南京老城历史叙事地图 | Nanjing Historical Narrative Map</title>
+<!-- 字体与图标资源 -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&amp;family=Work+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- 地图引擎 Leaflet.js -->
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Tailwind CSS 配置 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#ebe2c8",
+              "on-secondary-container": "#795950",
+              "on-secondary": "#ffffff",
+              "primary-fixed-dim": "#abcae8",
+              "on-error": "#ffffff",
+              "surface": "#fff9ed",
+              "surface-dim": "#e2dabf",
+              "on-tertiary-container": "#efc8bb",
+              "on-tertiary-fixed-variant": "#5b4137",
+              "surface-container": "#f7eed2",
+              "secondary-fixed-dim": "#e7bdb1",
+              "on-surface": "#1f1c0b",
+              "tertiary-container": "#6f5349",
+              "tertiary": "#563c33",
+              "surface-container-low": "#fcf3d8",
+              "primary-fixed": "#cce5ff",
+              "primary-container": "#3e5c76",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed-variant": "#2b4963",
+              "error-container": "#ffdad6",
+              "tertiary-fixed-dim": "#e4beb2",
+              "background": "#fff9ed",
+              "primary": "#26445d",
+              "on-primary-fixed": "#001d31",
+              "on-error-container": "#93000a",
+              "on-secondary-fixed": "#2c160e",
+              "on-primary-container": "#b5d4f2",
+              "outline": "#73777d",
+              "outline-variant": "#c3c7cd",
+              "tertiary-fixed": "#ffdbce",
+              "error": "#ba1a1a",
+              "inverse-surface": "#35301e",
+              "secondary-container": "#fed3c7",
+              "on-tertiary-fixed": "#2b160f",
+              "surface-container-high": "#f1e8cd",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed": "#ffdbd0",
+              "on-primary": "#ffffff",
+              "inverse-primary": "#abcae8",
+              "on-background": "#1f1c0b",
+              "surface-bright": "#fff9ed",
+              "on-secondary-fixed-variant": "#5d4037",
+              "surface-tint": "#43617c",
+              "secondary": "#77574d",
+              "on-surface-variant": "#42474d",
+              "surface-variant": "#ebe2c8",
+              "inverse-on-surface": "#faf0d5"
+            },
+            fontFamily: {
+              "noto-serif": ["Noto Serif SC", "serif"],
+              "work-sans": ["Work Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .leaflet-container { background: #fff9ed; }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #26445d;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-work-sans text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar: 顶部导航栏 -->
+<header class="fixed top-0 w-full px-6 py-4 flex items-center justify-between bg-[#fff9ed]/85 backdrop-blur-md shadow-[0_4px_20px_rgba(31,28,11,0.05)] z-50">
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-[#f7eed2]/50 transition-colors rounded-full">
+<span class="material-symbols-outlined text-[#26445d]">menu</span>
+</button>
+<h1 class="font-noto-serif font-bold text-xl tracking-tight text-[#26445d]">南京老城历史叙事地图</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex gap-6 items-center">
+<span class="text-[#26445d] font-bold text-sm cursor-pointer">地图视图</span>
+<span class="text-[#77574d] text-sm cursor-pointer hover:bg-[#f7eed2]/50 px-2 py-1 rounded">文献档案</span>
+<span class="text-[#77574d] text-sm cursor-pointer hover:bg-[#f7eed2]/50 px-2 py-1 rounded">时空叙事</span>
+</div>
+<button class="p-2 hover:bg-[#f7eed2]/50 transition-colors rounded-full">
+<span class="material-symbols-outlined text-[#26445d]">settings</span>
+</button>
+</div>
+</header>
+<!-- NavigationDrawer: 侧边控制面板 -->
+<aside class="fixed left-0 top-0 h-full w-80 bg-[#fcf3d8]/85 backdrop-blur-xl shadow-[12px_0_40px_rgba(31,28,11,0.08)] z-40 pt-24 px-6 overflow-y-auto transform transition-transform duration-300">
+<div class="mb-8">
+<p class="font-work-sans text-xs font-medium uppercase tracking-widest text-[#77574d] mb-4">Archival Controls</p>
+<div class="space-y-1">
+<button class="w-full flex items-center gap-4 px-4 py-3 bg-[#26445d] text-[#fff9ed] transition-all">
+<span class="material-symbols-outlined">layers</span>
+<span class="text-sm font-medium">Layers</span>
+</button>
+<button class="w-full flex items-center gap-4 px-4 py-3 text-[#77574d] hover:bg-[#ebe2c8] transition-all">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="text-sm font-medium">Timeline</span>
+</button>
+<button class="w-full flex items-center gap-4 px-4 py-3 text-[#77574d] hover:bg-[#ebe2c8] transition-all">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-sm font-medium">Archive</span>
+</button>
+<button class="w-full flex items-center gap-4 px-4 py-3 text-[#77574d] hover:bg-[#ebe2c8] transition-all">
+<span class="material-symbols-outlined">edit_location</span>
+<span class="text-sm font-medium">Annotations</span>
+</button>
+</div>
+</div>
+<!-- 校准控制 Calibration (针对建筑学用户需求设计) -->
+<div class="p-4 bg-surface-container rounded-xl mb-6 shadow-sm border border-outline-variant/10">
+<h3 class="font-noto-serif text-tertiary font-bold mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">tune</span> 历史地图校准
+            </h3>
+<div class="space-y-5">
+<!-- 透明度控制 -->
+<div>
+<label class="flex justify-between text-xs text-secondary mb-2 font-medium">
+                        图层透明度 <span id="opacity-val">80%</span>
+</label>
+<input class="w-full h-1 bg-outline-variant rounded-lg appearance-none cursor-pointer accent-primary custom-slider" id="overlay-opacity" max="100" min="0" type="range" value="80"/>
+</div>
+<!-- 经纬度微调 -->
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-[10px] text-secondary uppercase mb-1">纬度偏移 (Lat)</label>
+<input class="w-full bg-surface-container-lowest border-none text-xs p-2 rounded shadow-inner text-primary" id="offset-lat" step="0.0001" type="number" value="0.0000"/>
+</div>
+<div>
+<label class="block text-[10px] text-secondary uppercase mb-1">经度偏移 (Lng)</label>
+<input class="w-full bg-surface-container-lowest border-none text-xs p-2 rounded shadow-inner text-primary" id="offset-lng" step="0.0001" type="number" value="0.0000"/>
+</div>
+</div>
+<p class="text-[10px] text-on-surface-variant italic">精度调整至 0.0001 单位以匹配建筑底图</p>
+</div>
+</div>
+<!-- 图层控制 Layer Toggle -->
+<div class="space-y-3">
+<h3 class="font-noto-serif text-tertiary font-bold mb-2">叙事图层</h3>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-highest cursor-pointer transition-colors">
+<input checked="" class="rounded border-secondary text-primary focus:ring-primary" id="toggle-historical" type="checkbox"/>
+<span class="text-sm text-secondary">1930年代民国老地图</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-highest cursor-pointer transition-colors">
+<input checked="" class="rounded border-secondary text-primary focus:ring-primary" id="toggle-routes" type="checkbox"/>
+<span class="text-sm text-secondary">历史巡游路径 (Routes)</span>
+</label>
+<label class="flex items-center gap-3 p-2 rounded hover:bg-surface-container-highest cursor-pointer transition-colors">
+<input checked="" class="rounded border-secondary text-primary focus:ring-primary" id="toggle-markers" type="checkbox"/>
+<span class="text-sm text-secondary">历史人物与事件 (Markers)</span>
+</label>
+</div>
+</aside>
+<!-- Main Canvas: 地图主体 -->
+<main class="ml-0 md:ml-80 h-screen pt-16 relative">
+<div class="h-full w-full z-10" id="map"></div>
+<!-- Legend: 浮动图例 -->
+<div class="absolute bottom-8 right-8 z-20 bg-surface-container-low/85 backdrop-blur-md p-5 rounded-xl shadow-[0_12px_40px_rgba(31,28,11,0.08)] max-w-xs border border-white/20">
+<h4 class="font-noto-serif text-tertiary font-bold text-sm mb-3">地图图例</h4>
+<div class="space-y-2">
+<div class="flex items-center gap-3">
+<span class="w-4 h-0.5 bg-primary"></span>
+<span class="text-xs text-secondary">中山陵奉安大典路线</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-4 h-0.5 bg-error"></span>
+<span class="text-xs text-secondary">南京城墙防御线</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full border-2 border-primary bg-primary-container/30"></div>
+<span class="text-xs text-secondary">历史人物居所</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-tertiary">location_on</span>
+<span class="text-xs text-secondary">关键历史事件发生地</span>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar: 移动端底部导航 -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-[#fcf3d8]/90 backdrop-blur-md flex justify-around items-center px-4 pb-4 pt-2 border-t border-[#77574d]/10 shadow-lg">
+<button class="flex flex-col items-center justify-center bg-[#26445d] text-[#fff9ed] rounded-full p-3">
+<span class="material-symbols-outlined">map</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#77574d] p-3 hover:text-[#26445d] transition-all">
+<span class="material-symbols-outlined">legend_toggle</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#77574d] p-3 hover:text-[#26445d] transition-all">
+<span class="material-symbols-outlined">info</span>
+</button>
+</nav>
+<script>
+        // 初始化地图 - 中心点为南京 [32.05, 118.78]
+        const map = L.map('map', {
+            zoomControl: false // 禁用默认缩放按钮以便自定义布局
+        }).setView([32.05, 118.78], 13);
+
+        // 基础图层定义
+        const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        const esriImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri'
+        });
+
+        // 历史底图覆盖层 (ImageOverlay)
+        // 矩形范围：[西南角, 东北角]
+        const imageBounds = [[32.00, 118.73], [32.10, 118.83]];
+        const historicalOverlay = L.imageOverlay('https://raw.githubusercontent.com/Leaflet/Leaflet/main/docs/examples/overlays/logo.png', imageBounds, {
+            opacity: 0.8,
+            interactive: true,
+            alt: '1930s Historic Map of Nanjing Old City with hand-drawn details'
+        }).addTo(map);
+
+        // --- 数据图层定义 ---
+
+        // 1. 路线 (Routes)
+        const sunYatSenRoute = L.polyline([
+            [32.043, 118.783], [32.055, 118.795], [32.065, 118.845]
+        ], {color: '#26445d', weight: 4, dashArray: '8, 8'}).addTo(map);
+        sunYatSenRoute.bindPopup('中山陵奉安大典路线 (1929)');
+
+        const defenseLine = L.polyline([
+            [32.085, 118.735], [32.125, 118.765], [32.115, 118.825]
+        ], {color: '#ba1a1a', weight: 3}).addTo(map);
+        defenseLine.bindPopup('1937年南京保卫战城北防御线');
+
+        const routesGroup = L.layerGroup([sunYatSenRoute, defenseLine]);
+
+        // 2. 历史人物 (Figures)
+        const customIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div class="w-4 h-4 rounded-full border-2 border-primary bg-primary-container shadow-md"></div>`,
+            iconSize: [16, 16]
+        });
+
+        const figures = L.layerGroup([
+            L.marker([32.025, 118.790], {icon: customIcon}).bindPopup('<b>曹雪芹</b> - 这里的江宁织造府是他幼年生活之地'),
+            L.marker([32.040, 118.780], {icon: customIcon}).bindPopup('<b>朱元璋</b> - 明故宫遗址'),
+            L.marker([32.052, 118.772], {icon: customIcon}).bindPopup('<b>约翰·拉贝</b> - 拉贝故居与国际安全区')
+        ]).addTo(map);
+
+        // 3. 历史事件 (Events)
+        const events = L.layerGroup([
+            L.circle([32.015, 118.775], {radius: 300, color: '#563c33', fillColor: '#ebe2c8', fillOpacity: 0.5})
+                .bindPopup('<b>中华门战斗遗址</b> - 1937年12月12日'),
+            L.marker([32.023, 118.795]).bindPopup('<b>江南贡院</b> - 中国古代最大的科举考场')
+        ]).addTo(map);
+
+        // --- 交互控制逻辑 ---
+
+        // 1. 透明度滑块
+        const opacitySlider = document.getElementById('overlay-opacity');
+        const opacityLabel = document.getElementById('opacity-val');
+        opacitySlider.addEventListener('input', (e) => {
+            const val = e.target.value / 100;
+            historicalOverlay.setOpacity(val);
+            opacityLabel.innerText = `${e.target.value}%`;
+        });
+
+        // 2. 偏移微调 (Lat/Lng Offsets)
+        const latInput = document.getElementById('offset-lat');
+        const lngInput = document.getElementById('offset-lng');
+        
+        function updateOverlayPosition() {
+            const latOffset = parseFloat(latInput.value) || 0;
+            const lngOffset = parseFloat(lngInput.value) || 0;
+            
+            const newBounds = [
+                [imageBounds[0][0] + latOffset, imageBounds[0][1] + lngOffset],
+                [imageBounds[1][0] + latOffset, imageBounds[1][1] + lngOffset]
+            ];
+            historicalOverlay.setBounds(newBounds);
+        }
+
+        latInput.addEventListener('change', updateOverlayPosition);
+        lngInput.addEventListener('change', updateOverlayPosition);
+
+        // 3. 图层切换开关
+        document.getElementById('toggle-historical').addEventListener('change', (e) => {
+            if(e.target.checked) map.addLayer(historicalOverlay); else map.removeLayer(historicalOverlay);
+        });
+
+        document.getElementById('toggle-routes').addEventListener('change', (e) => {
+            if(e.target.checked) map.addLayer(routesGroup); else map.removeLayer(routesGroup);
+        });
+
+        document.getElementById('toggle-markers').addEventListener('change', (e) => {
+            if(e.target.checked) {
+                map.addLayer(figures);
+                map.addLayer(events);
+            } else {
+                map.removeLayer(figures);
+                map.removeLayer(events);
+            }
+        });
+
+        // 4. 右键点击获取坐标 (辅助校准功能)
+        map.on('contextmenu', (e) => {
+            L.popup()
+                .setLatLng(e.latlng)
+                .setContent(`坐标采样点:<br>Lat: ${e.latlng.lat.toFixed(5)}<br>Lng: ${e.latlng.lng.toFixed(5)}`)
+                .openOn(map);
+        });
+
+        // 自定义缩放控件位置
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+    </script>
+</body></html>
